@@ -1,0 +1,595 @@
+<!-- web/index.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DE-Attack | Attack Control</title>
+<style>
+  :root{
+    --bg:#020308; --panel:rgba(16,17,22,.66); --border:rgba(255,255,255,.075);
+    --border2:rgba(255,255,255,.16); --text:#eef0f5; --muted:#7b8190;
+    --input-bg:rgba(8,9,13,.85); --log-bg:rgba(5,6,9,.88); --log-fg:#9dffb0;
+  }
+  *{box-sizing:border-box;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;}
+  html,body{height:100%;}
+  body{
+    margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+    padding:28px 32px 44px; overflow-x:hidden;
+    background-image:
+      radial-gradient(760px 560px at 78% 22%, rgba(170,230,255,.26), rgba(80,140,220,.10) 45%, transparent 72%),
+      radial-gradient(700px 500px at 12% 82%, rgba(120,70,190,.18), transparent 65%),
+      radial-gradient(520px 360px at 50% 0%, rgba(210,230,255,.08), transparent 70%),
+      radial-gradient(500px 360px at 88% 92%, rgba(255,190,150,.05), transparent 70%);
+    background-attachment:fixed; background-repeat:no-repeat;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      radial-gradient(1px 1px at 7% 20%, rgba(255,255,255,.9), transparent),
+      radial-gradient(1px 1px at 84% 11%, rgba(255,255,255,.85), transparent),
+      radial-gradient(1.6px 1.6px at 31% 67%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1px 1px at 61% 39%, rgba(207,214,255,.8), transparent),
+      radial-gradient(1px 1px at 92% 77%, rgba(255,255,255,.9), transparent),
+      radial-gradient(1px 1px at 44% 13%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1.8px 1.8px at 74% 59%, rgba(255,255,255,.95), transparent),
+      radial-gradient(1px 1px at 14% 86%, rgba(207,214,255,.75), transparent),
+      radial-gradient(1px 1px at 55% 91%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1px 1px at 25% 33%, rgba(255,255,255,.6), transparent),
+      radial-gradient(1px 1px at 67% 25%, rgba(255,255,255,.65), transparent),
+      radial-gradient(1.3px 1.3px at 88% 48%, rgba(210,225,255,.75), transparent),
+      radial-gradient(1px 1px at 38% 82%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 12% 56%, rgba(255,255,255,.55), transparent),
+      radial-gradient(1px 1px at 78% 88%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1.4px 1.4px at 49% 58%, rgba(255,255,255,.85), transparent),
+      radial-gradient(1px 1px at 95% 30%, rgba(210,225,255,.7), transparent),
+      radial-gradient(1px 1px at 22% 9%, rgba(255,255,255,.75), transparent),
+      radial-gradient(1px 1px at 58% 74%, rgba(255,255,255,.65), transparent),
+      radial-gradient(1.2px 1.2px at 3% 44%, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 71% 6%, rgba(255,255,255,.8), transparent),
+      radial-gradient(1px 1px at 40% 47%, rgba(210,225,255,.6), transparent),
+      radial-gradient(1px 1px at 82% 68%, rgba(255,255,255,.75), transparent),
+      radial-gradient(1.5px 1.5px at 16% 72%, rgba(255,255,255,.85), transparent),
+      radial-gradient(1px 1px at 63% 95%, rgba(255,255,255,.65), transparent),
+      radial-gradient(1px 1px at 28% 52%, rgba(255,255,255,.55), transparent),
+      radial-gradient(1px 1px at 90% 15%, rgba(180,230,255,.9), transparent),
+      radial-gradient(1px 1px at 70% 80%, rgba(180,230,255,.8), transparent),
+      radial-gradient(1px 1px at 35% 20%, rgba(180,230,255,.7), transparent),
+      radial-gradient(1px 1px at 47% 32%, rgba(255,255,255,.6), transparent);
+    opacity:.85;
+  }
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:radial-gradient(circle at 50% 48%, transparent 46%, rgba(0,0,0,.66) 100%);
+  }
+  .wrap{position:relative; z-index:1; max-width:1240px; margin:0 auto;}
+
+  .tariff{
+    position:fixed; top:18px; right:22px; z-index:5;
+    display:flex; align-items:center; gap:10px;
+    background:rgba(16,17,22,.55); border:1px solid var(--border);
+    border-radius:14px; padding:10px 16px;
+    backdrop-filter:blur(16px) saturate(130%);
+    -webkit-backdrop-filter:blur(16px) saturate(130%);
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
+    font-size:13px; font-weight:700; color:var(--text);
+  }
+  .tariff .dot{width:8px; height:8px; border-radius:50%; background:#7dff9a; box-shadow:0 0 10px #7dff9a;}
+
+  .brand{text-align:center; margin:0 0 22px;}
+  .brand h1{
+    margin:0; font-size:26px; font-weight:900; letter-spacing:.4px; color:#fff;
+    text-shadow:0 0 24px rgba(140,200,255,.35), 0 0 60px rgba(120,160,255,.18);
+  }
+  .brand h1 span{color:#9ad7ff;}
+
+  .layout{display:grid; grid-template-columns:420px 1fr; gap:24px; align-items:start;}
+  .card{
+    background:linear-gradient(180deg, rgba(22,24,30,.72), rgba(12,13,18,.62));
+    border:1px solid var(--border); border-radius:24px; padding:28px;
+    backdrop-filter:blur(22px) saturate(130%);
+    -webkit-backdrop-filter:blur(22px) saturate(130%);
+    box-shadow:0 40px 100px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .head{display:flex; align-items:center; gap:12px; margin-bottom:4px;}
+  .icon-box{
+    width:44px; height:44px; border-radius:14px; display:grid; place-items:center;
+    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09);
+  }
+  .head h2{margin:0; font-size:19px; font-weight:800; letter-spacing:.2px;}
+  .head .sub{font-size:10px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; margin-top:3px;}
+  .label{
+    display:block; font-size:10px; font-weight:700; letter-spacing:1.5px;
+    color:var(--muted); text-transform:uppercase; margin:20px 0 8px;
+  }
+  .seg{display:grid; grid-template-columns:1fr 1fr; gap:5px; padding:4px;
+    background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:15px;}
+  .seg-btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:11px; border:none; border-radius:11px; background:transparent;
+    color:var(--muted); font-weight:700; font-size:13px; cursor:pointer;
+    transition:background .25s, color .25s, box-shadow .25s;
+  }
+  .seg-btn.active{background:rgba(255,255,255,.10); color:var(--text);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);}
+
+  .input-wrap{position:relative;}
+  .input-wrap svg{position:absolute; left:14px; top:50%; transform:translateY(-50%); opacity:.5;}
+  input,select{
+    width:100%; height:48px; padding:0 14px; border-radius:13px;
+    border:1px solid var(--border); background:var(--input-bg); color:var(--text);
+    font-size:14px; outline:none; transition:border-color .2s, box-shadow .2s;
+  }
+  .input-wrap input{padding-left:40px;}
+  input:focus,select:focus{border-color:rgba(180,220,255,.35);
+    box-shadow:0 0 0 3px rgba(120,180,255,.08);}
+  select{appearance:none; background-image:
+    linear-gradient(45deg, transparent 50%, #8a8f9c 50%),
+    linear-gradient(135deg, #8a8f9c 50%, transparent 50%);
+    background-position:calc(100% - 18px) 21px, calc(100% - 13px) 21px;
+    background-size:5px 5px, 5px 5px; background-repeat:no-repeat; padding-right:34px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .row2 .label{margin-top:0;}
+  .hint{font-size:10px; color:var(--muted); margin-top:6px;}
+
+  .analyze-btn{
+    margin-top:10px; width:100%; height:42px; border-radius:12px; cursor:pointer;
+    border:1px solid var(--border2); background:rgba(255,255,255,.05);
+    color:var(--text); font-size:13px; font-weight:700; transition:.2s;
+  }
+  .analyze-btn:hover{background:rgba(255,255,255,.12);}
+  .analyze-result{
+    margin-top:10px; padding:10px 12px; border-radius:12px;
+    border:1px solid var(--border); background:rgba(8,9,13,.7);
+    font-size:12px; color:var(--muted); display:none; line-height:1.5;
+  }
+  .analyze-result b{color:var(--text);}
+
+  .slots-head{display:flex; justify-content:space-between; align-items:center;}
+  .slots-val{font-size:13px; font-weight:800; color:var(--text);}
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; width:100%; height:6px; padding:0;
+    background:rgba(255,255,255,.10); border:none; border-radius:99px; margin:12px 0 4px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:20px; height:20px; border-radius:50%;
+    background:#fff; border:2px solid #111; cursor:pointer;
+    box-shadow:0 2px 10px rgba(0,0,0,.55);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:20px; height:20px; border-radius:50%; background:#fff;
+    border:2px solid #111; cursor:pointer;
+  }
+  .slots-scale{display:flex; justify-content:space-between; font-size:10px; color:var(--muted);}
+
+  .launch{
+    width:100%; margin-top:24px; height:52px; border-radius:15px; cursor:pointer;
+    border:1px solid var(--border2);
+    background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+    color:var(--text); font-size:15px; font-weight:800; letter-spacing:.3px;
+    transition:background .2s, box-shadow .2s, transform .1s;
+  }
+  .launch:hover{
+    background:linear-gradient(180deg, rgba(255,255,255,.15), rgba(255,255,255,.07));
+    box-shadow:0 0 28px rgba(140,200,255,.16);
+  }
+  .launch:active{transform:translateY(1px);}
+
+  .right .empty-state{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:15px; padding:80px 20px; color:var(--muted); font-size:14px;
+  }
+  .right .empty-state .shield{
+    width:56px; height:56px; border-radius:16px; display:grid; place-items:center;
+    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09);
+  }
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th,td{text-align:left; padding:12px 8px; border-bottom:1px solid rgba(255,255,255,.06);}
+  th{color:var(--muted); font-size:10px; letter-spacing:1px; text-transform:uppercase;}
+  td.empty{text-align:center; color:var(--muted); padding:34px 8px;}
+
+  .log{
+    margin-top:16px; background:var(--log-bg); color:var(--log-fg);
+    border:1px solid var(--border); border-radius:14px; padding:12px;
+    height:150px; overflow-y:auto; font-family:Consolas,monospace; font-size:12px;
+    line-height:1.55;
+  }
+  .log .err{color:#ff8b8b; font-weight:700;}
+  .status-bar{margin-top:10px; font-size:12px; font-weight:700; color:var(--muted); text-align:center;}
+  .status-bar.running{color:#7dff9a;}
+  .status-bar.down{color:#ff8b8b;}
+
+  .stop-all{
+    border:1px solid rgba(255,255,255,.14); border-radius:10px; padding:8px 14px;
+    font-weight:700; font-size:12px; cursor:pointer; color:var(--text);
+    background:rgba(255,255,255,.05); transition:.2s;
+  }
+  .stop-all:hover{background:rgba(255,255,255,.12);}
+
+  #cat{position:fixed; left:0; top:0; width:54px; height:54px; z-index:9999;
+    pointer-events:none; image-rendering:pixelated;}
+  @media (hover:none){ #cat{display:none;} }
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr;} body{padding:18px;}
+    .tariff{position:static; margin:0 0 14px auto;}
+  }
+</style>
+</head>
+<body>
+<canvas id="cat" width="18" height="18"></canvas>
+
+<div class="tariff">
+  <span class="dot"></span>
+  Тариф: Безлимит, я люблю своих пользователей)
+</div>
+
+<div class="wrap">
+  <div class="brand">
+    <h1>DE-attack <span>by: @desolateos</span></h1>
+  </div>
+
+  <div class="layout">
+
+    <div class="card left">
+      <div class="head">
+        <div class="icon-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7">
+            <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>
+          </svg>
+        </div>
+        <div>
+          <h2>Attack Control</h2>
+          <div class="sub">Set parameters before launch</div>
+        </div>
+      </div>
+
+      <label class="label">Attack Layer</label>
+      <div class="seg" role="tablist">
+        <button class="seg-btn" id="tab-l4" role="tab">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>
+          L4
+        </button>
+        <button class="seg-btn active" id="tab-l7" role="tab">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+          L7
+        </button>
+      </div>
+
+      <label class="label" for="target">Target</label>
+      <div class="input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+        <input id="target" value="http://localhost/attack/" placeholder="http://... or IP">
+      </div>
+
+      <button class="analyze-btn" id="analyze">⚡ Analyze</button>
+      <div class="analyze-result" id="analyze-result"></div>
+
+      <div class="row2" style="margin-top:14px;">
+        <div>
+          <label class="label" for="port">Port</label>
+          <input id="port" type="number" value="80" min="1" max="65535">
+        </div>
+        <div>
+          <label class="label">Subnet</label>
+          <select id="subnet">
+            <option value="/32">/32 (1 IP)</option>
+            <option value="/24">/24 (256 IP)</option>
+            <option value="/16">/16 (65k IP)</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="label" for="duration">Duration</label>
+      <input id="duration" type="number" value="60" min="1">
+
+      <label class="label" for="rps">RPS Limit</label>
+      <input id="rps" type="number" value="0" min="0" placeholder="0 — unlimited">
+      <div class="hint">0 — без ограничения, иначе — максимум запросов/сек на все потоки</div>
+
+      <label class="label" for="method">Method</label>
+      <select id="method"></select>
+
+      <label class="label">Slots</label>
+      <div class="slots-head">
+        <span class="slots-val" id="slots-val">128 / 512</span>
+      </div>
+      <input id="concurrents" type="range" min="1" max="512" value="128">
+      <div class="slots-scale"><span>1</span><span>Max: 512</span></div>
+
+      <button class="launch" id="launch">▶ Launch Attack</button>
+      <button class="launch" id="launch-proxy" style="margin-top:10px;">🛡 Attack via Proxy</button>
+    </div>
+
+    <div class="card right">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="head" style="margin:0;">
+          <div class="icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+          </div>
+          <div>
+            <h2>Active Attacks</h2>
+            <div class="sub">Live operations overview</div>
+          </div>
+        </div>
+        <button class="stop-all" id="stopall">Stop ALL</button>
+      </div>
+
+      <div id="empty-state" class="empty-state">
+        <div class="shield">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7b8190" stroke-width="1.7"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>
+        </div>
+        No active attacks
+      </div>
+
+      <table id="tbl" style="display:none;">
+        <thead>
+          <tr><th>ID</th><th>Type</th><th>Method</th><th>Target</th><th>Left</th><th>Traffic</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+
+      <div class="log" id="log"></div>
+      <div class="status-bar" id="status">Ожидание запуска...</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const logEl = $('log');
+
+const L7_METHODS = [
+  ['http_flood','HTTP Flood'],
+  ['http_bypass','HTTP Bypass'],
+  ['http_slowloris','HTTP Slowloris'],
+  ['cloudflare_bypass','Cloudflare Bypass'],
+];
+const L4_METHODS = [
+  ['tcp_flood','TCP Flood'],
+  ['udp_flood','UDP Flood'],
+  ['dns_flood','DNS Flood'],
+  ['icmp_flood','ICMP Flood'],
+];
+
+let layer = 'l7';
+
+function log(msg, err=false){
+  const d = document.createElement('div');
+  d.textContent = msg;
+  if(err) d.className = 'err';
+  logEl.appendChild(d);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function fmtBytes(b){
+  if(b < 1024) return b + ' B';
+  if(b < 1024*1024) return (b/1024).toFixed(2) + ' KB';
+  if(b < 1024*1024*1024) return (b/1024/1024).toFixed(2) + ' MB';
+  return (b/1024/1024/1024).toFixed(2) + ' GB';
+}
+
+function fillMethods(){
+  const list = layer === 'l7' ? L7_METHODS : L4_METHODS;
+  $('method').innerHTML = list.map(([v,t]) => `<option value="${v}">${t}</option>`).join('');
+}
+$('tab-l7').onclick = () => { layer='l7'; $('tab-l7').classList.add('active'); $('tab-l4').classList.remove('active'); fillMethods(); };
+$('tab-l4').onclick = () => { layer='l4'; $('tab-l4').classList.add('active'); $('tab-l7').classList.remove('active'); fillMethods(); };
+fillMethods();
+
+$('concurrents').oninput = e => { $('slots-val').textContent = `${e.target.value} / 512`; };
+
+$('analyze').onclick = async () => {
+  const target = $('target').value.trim();
+  if(!target){ log('! пустой target', true); return; }
+  const box = $('analyze-result');
+  box.style.display = 'block';
+  box.textContent = 'Анализ...';
+  try{
+    const res = await fetch('/api/analyze', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({target})
+    });
+    const d = await res.json();
+    if(!d.ok){
+      box.innerHTML = `<b>Ошибка:</b> ${d.error||'нет ответа'}`;
+      log('! анализ: ' + (d.error||'нет ответа'), true);
+      return;
+    }
+    box.innerHTML = `
+      <b>Схема:</b> ${d.scheme} &nbsp; <b>Статус:</b> ${d.status} &nbsp; <b>Сервер:</b> ${d.server||'-'}<br>
+      <b>CDN:</b> ${d.cdn||'нет'} &nbsp; <b>HTTP:</b> ${d.http_version} &nbsp; <b>Задержка:</b> ${d.latency_ms} ms<br>
+      <b>Рекомендация:</b> ${d.recommend}<br>
+      ${d.reason}
+    `;
+    const methodSelect = $('method');
+    if([...methodSelect.options].some(o => o.value === d.recommend)){
+      methodSelect.value = d.recommend;
+    }
+    log(`> анализ: ${d.scheme}, ${d.status}, рекомендован ${d.recommend}`);
+  }catch(e){
+    box.innerHTML = `<b>Ошибка:</b> ${e.message}`;
+    log('! анализ: ' + e.message, true);
+  }
+};
+
+function buildCfg(){
+  let target = $('target').value.trim();
+  if(!target){ log('! пустой target', true); return null; }
+  const port = $('port').value.trim() || '80';
+  if(layer === 'l4' && !/:\d+/.test(target)) target = `${target}:${port}`;
+  const rps = parseInt($('rps').value) || 0;
+  return {
+    target,
+    method: $('method').value,
+    threads: parseInt($('concurrents').value) || 8,
+    duration: parseInt($('duration').value) || 30,
+    delay_ms: 0,
+    packet_size: 512,
+    user_agent: 'DE-Attack/1.0',
+    subnet: $('subnet').value,
+    rps_limit: rps
+  };
+}
+
+$('launch').onclick = async () => {
+  const cfg = buildCfg();
+  if(!cfg) return;
+  log(`> ${cfg.method} -> ${cfg.target} (threads=${cfg.threads}, ${cfg.duration}s, rps=${cfg.rps_limit||'∞'})`);
+  try{
+    const res = await fetch('/api/start', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(cfg)
+    });
+    const data = await res.json();
+    if(data.error) log('! ' + data.error, true);
+    else log('> атака запущена');
+  }catch(e){ log('! ошибка соединения: ' + e.message, true); }
+};
+
+$('launch-proxy').onclick = async () => {
+  const cfg = buildCfg();
+  if(!cfg) return;
+  cfg.use_proxy = true;
+  log('> загрузка прокси и проверка...');
+  try{
+    const res = await fetch('/api/proxy-attack', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(cfg)
+    });
+    const data = await res.json();
+    if(data.error) log('! ' + data.error, true);
+    else log(`> прокси-атака запущена (прокси: ${data.proxies}, быстрый: ${data.fastest})`);
+  }catch(e){ log('! ошибка: ' + e.message, true); }
+};
+
+$('stopall').onclick = async () => {
+  try{
+    await fetch('/api/stop');
+    window._503logged = false;
+    $('tbl').style.display = 'none';
+    $('empty-state').style.display = 'flex';
+    $('status').textContent = 'Остановлено';
+    $('status').className = 'status-bar';
+    log('> все атаки остановлены');
+  }catch(e){
+    log('! ошибка stop: ' + e.message, true);
+  }
+};
+
+const es = new EventSource('/api/stream');
+es.onmessage = e => {
+  const s = JSON.parse(e.data);
+  const st = $('status');
+  const tbl = $('tbl'), empty = $('empty-state'), tbody = $('tbody');
+
+  if(s.running){
+    tbl.style.display = 'table';
+    empty.style.display = 'none';
+    const type = (s.method && /^(tcp|udp|dns|icmp)/.test(s.method)) ? 'L4' : 'L7';
+    const traffic = `${fmtBytes(s.bytes_per_sec||0)}/s`;
+    tbody.innerHTML = `<tr><td>#1</td><td>${type}</td><td>${s.method||'-'}</td><td>${s.target||'-'}</td><td>${s.elapsed_sec||0}s / ${s.duration_sec||s.elapsed_sec||0}s</td><td>${traffic}</td></tr>`;
+  }else{
+    tbl.style.display = 'none';
+    empty.style.display = 'flex';
+  }
+
+  if(s.status_503 > 0){
+    st.textContent = `Сайт упал! Трафик: ${fmtBytes(s.bytes_per_sec||0)}/s`;
+    st.className = 'status-bar down';
+    if(!window._503logged){ log('!!! Сайт упал! by: @desolateos', true); window._503logged = true; }
+  }else if(s.running){
+    st.textContent = `Атака идёт... RPS: ${s.rps||0}, Total: ${s.total||0}, Трафик: ${fmtBytes(s.bytes_per_sec||0)}/s (всего ${fmtBytes((s.bytes_sent||0)+(s.bytes_recv||0))})`;
+    st.className = 'status-bar running';
+    window._503logged = false;
+  }else{
+    st.textContent = s.message || 'Ожидание запуска...';
+    st.className = 'status-bar';
+  }
+};
+es.onerror = () => {
+  $('status').textContent = 'Нет связи с сервером';
+  $('status').className = 'status-bar down';
+};
+
+const cat = $('cat');
+const ctx = cat.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+const SPRITE = [
+  [0,0,0,4,0,0,0,0,0,4,0,0,0,0,0,0,0,0],
+  [0,0,4,1,4,0,0,0,4,1,4,0,0,0,0,0,0,0],
+  [0,4,1,1,1,4,0,4,1,1,1,4,0,0,0,0,0,0],
+  [0,4,1,5,1,1,4,1,1,5,1,4,0,0,0,0,0,0],
+  [0,4,1,1,1,1,1,1,1,1,1,4,0,0,0,0,0,0],
+  [0,0,4,1,1,1,1,1,1,1,4,0,0,0,0,0,0,0],
+  [0,0,4,1,2,1,1,1,2,1,4,0,0,0,0,0,0,0],
+  [0,0,4,1,2,1,1,1,2,1,4,0,0,0,0,0,0,0],
+  [5,0,4,1,1,1,3,1,1,1,4,0,5,0,0,0,0,0],
+  [5,0,4,1,1,1,3,1,1,1,4,0,5,0,0,0,0,0],
+  [0,0,0,4,1,1,1,1,1,4,0,0,0,0,0,0,0,0],
+  [0,0,0,4,1,1,1,1,1,4,0,0,0,0,4,0,0,0],
+  [0,0,0,4,1,4,0,0,4,1,4,0,0,4,1,4,0,0],
+  [0,0,0,4,1,4,0,0,4,1,4,0,4,4,1,4,0,0],
+  [0,0,0,0,4,0,0,0,0,4,1,1,1,1,4,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,4,1,1,1,4,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,4,4,4,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+];
+const COLORS = {1:'#f2c9a0', 2:'#111', 3:'#e58b8b', 4:'#33241d', 5:'#d9c2a8'};
+
+let mx = innerWidth/2, my = innerHeight/2;
+let cx = mx, cy = my;
+let phase = 0, lastDir = 1;
+
+function drawCat(step, dir){
+  ctx.clearRect(0,0,18,18);
+  ctx.save();
+  if(dir < 0){ ctx.translate(18,0); ctx.scale(-1,1); }
+  for(let y=0;y<18;y++){
+    for(let x=0;x<18;x++){
+      const v = SPRITE[y][x];
+      if(!v) continue;
+      let ox = 0;
+      if(step && y >= 11 && y <= 15 && (x === 5 || x === 6 || x === 9 || x === 10)){
+        ox = (phase % 2 === 0) ? 1 : -1;
+      }
+      if(step && y >= 11 && x >= 12){
+        ox += (phase % 2 === 0) ? 1 : 0;
+      }
+      ctx.fillStyle = COLORS[v];
+      ctx.fillRect(x + ox, y, 1, 1);
+    }
+  }
+  if(step){
+    ctx.fillStyle = 'rgba(0,0,0,.25)';
+    ctx.fillRect(4, 17, 10, 1);
+  }
+  ctx.restore();
+}
+
+addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+addEventListener('touchmove', e => {
+  if(e.touches[0]){ mx = e.touches[0].clientX; my = e.touches[0].clientY; }
+}, {passive:true});
+
+function loop(){
+  const dx = mx - cx, dy = my - cy;
+  const dist = Math.hypot(dx, dy);
+  const moving = dist > 2;
+  cx += dx * 0.14;
+  cy += dy * 0.14;
+  if(Math.abs(dx) > 0.5) lastDir = dx > 0 ? 1 : -1;
+
+  const bob = moving ? ((phase % 4 === 0) ? -1 : 0) : 0;
+  cat.style.transform = `translate(${cx - 27}px, ${cy - 27 + bob}px)`;
+
+  if(moving){ if(++phase >= 12) phase = 0; } else { phase = 0; }
+  drawCat(moving ? 1 : 0, lastDir);
+  requestAnimationFrame(loop);
+}
+drawCat(0, 1);
+loop();
+</script>
+</body>
+</html>
